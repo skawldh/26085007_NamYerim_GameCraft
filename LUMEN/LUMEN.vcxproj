@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{8A51F600-416C-43C5-A3DE-3A0AD61F40A2}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <ResolveNuGetPackages>false</ResolveNuGetPackages>
+    <Glc2dRoot>$(MSBuildProjectDirectory)\packages\glc2d.0.1.0.8\build\native</Glc2dRoot>
+    <DxRoot>$(MSBuildProjectDirectory)\packages\Microsoft.DXSDK.D3DX.9.29.952.8\build\native</DxRoot>
+    <TargetName>LUMEN</TargetName>
+    <OutDir>$(MSBuildProjectDirectory)\build\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\build\obj\$(Configuration)\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)'=='Release'">false</LinkIncremental>
+  </PropertyGroup>
+  <Import Project="$(Glc2dRoot)\glc2d.props" Condition="Exists('$(Glc2dRoot)\glc2d.props')" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <DebugInformationFormat Condition="'$(Configuration)'=='Release'">None</DebugInformationFormat>
+      <WarningLevel>Level4</WarningLevel>
+      <PreprocessorDefinitions>NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(DxRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation Condition="'$(Configuration)'=='Release'">false</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(DxRoot)\release\lib\x64;$(DxRoot)\debug\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies Condition="'$(Configuration)'=='Debug'">imm32.lib;glc2d_x64_debug.lib;d3dx9d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(Configuration)'=='Release'">imm32.lib;glc2d_x64_release.lib;d3dx9.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AppScene.cpp" />
+    <ClCompile Include="AppWindow.cpp" />
+    <ClCompile Include="CApplication.cpp" />
+    <ClCompile Include="GameSession.cpp" />
+    <ClCompile Include="GameView.cpp" />
+    <ClCompile Include="GameAudio.cpp" />
+    <ClInclude Include="AppScene.h" />
+    <ClInclude Include="AppWindow.h" />
+    <ClInclude Include="BestScore.h" />
+    <ClInclude Include="CApplication.h" />
+    <ClInclude Include="GameSession.h" />
+    <ClInclude Include="GameView.h" />
+    <ClInclude Include="KoreanFont.h" />
+    <ClInclude Include="GameAudio.h" />
+    <None Include="packages.config" />
+    <None Include="resource\shapes.png" />
+  </ItemGroup>
+  <Target Name="CheckLibraries" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(Glc2dRoot)\glc2d.props') Or !Exists('$(DxRoot)\include\d3dx9.h')" Text="The bundled packages folder is missing or incomplete. Extract the entire LUMEN ZIP." />
+  </Target>
+  <Target Name="CopyGameFiles" AfterTargets="Build">
+    <ItemGroup>
+      <RuntimeDll Include="$(DxRoot)\$(Configuration)\bin\x64\*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RuntimeDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <GameAsset Include="resource\**\*.png;resource\**\*.wav" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GameAsset)" DestinationFiles="@(GameAsset->'$(OutDir)%(Identity)')" SkipUnchangedFiles="true" />
+  </Target>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
